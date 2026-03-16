@@ -9,10 +9,7 @@ fn resolve_wallpaper_path(_app: &tauri::AppHandle) -> Result<PathBuf, String> {
     #[cfg(debug_assertions)]
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     #[cfg(not(debug_assertions))]
-    let base = _app
-        .path()
-        .resource_dir()
-        .map_err(|e| e.to_string())?;
+    let base = _app.path().resource_dir().map_err(|e| e.to_string())?;
 
     let config_path = base.join("config.json");
     let config_str = std::fs::read_to_string(&config_path)
@@ -23,10 +20,7 @@ fn resolve_wallpaper_path(_app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .as_str()
         .ok_or_else(|| "config.json missing 'wallpaper' field".to_string())?;
 
-    let path = base
-        .join("wallpapers")
-        .join(wallpaper)
-        .join("index.html");
+    let path = base.join("wallpapers").join(wallpaper).join("index.html");
 
     if !path.exists() {
         return Err(format!("Wallpaper not found: {}", path.display()));
@@ -51,8 +45,7 @@ pub fn run() {
         .setup(|app| {
             // System tray
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let reload =
-                MenuItem::with_id(app, "reload", "Reload Wallpaper", true, None::<&str>)?;
+            let reload = MenuItem::with_id(app, "reload", "Reload Wallpaper", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&reload, &quit])?;
 
             TrayIconBuilder::new()

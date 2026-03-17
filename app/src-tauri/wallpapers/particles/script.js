@@ -22,7 +22,13 @@ const COLOR = styles.getPropertyValue("--particle-color")
 const OPACITY = parseFloat(styles.getPropertyValue("--particle-opacity"))
 const GLOW = parseFloat(styles.getPropertyValue("--particle-glow"))
 
+const fps = 30
+const frameInterval = 1000 / fps
+const BASE_FRAME_MS = 1000 / 60
+const WAVE_SPEED = 0.00006
+
 let time = 0
+let lastFrameTime = 0
 
 class Particle {
 
@@ -48,12 +54,14 @@ class Particle {
     this.vx = (Math.random() - 0.5) * this.speed
   }
 
-  update() {
+  update(delta) {
 
-    this.x += this.vx
+    const deltaFrames = delta / BASE_FRAME_MS
+
+    this.x += this.vx * deltaFrames
 
     const wave =
-      Math.sin(time * 0.001 + this.phase) *
+      Math.sin(time * WAVE_SPEED + this.phase) *
       WAVE *
       (0.5 + this.depth)
 
@@ -91,19 +99,25 @@ for (let i = 0; i < COUNT; i++) {
   particles.push(new Particle())
 }
 
-function animate() {
+function animate(currentTime) {
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  const delta = currentTime - lastFrameTime
 
-  particles.forEach(p => {
-    p.update()
-    p.draw()
-  })
+  if (delta >= frameInterval) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  time++
+    time = currentTime
+
+    particles.forEach(p => {
+      p.update(delta)
+      p.draw()
+    })
+
+    lastFrameTime = currentTime
+  }
 
   requestAnimationFrame(animate)
 
 }
 
-animate()
+requestAnimationFrame(animate)

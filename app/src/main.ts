@@ -1,7 +1,9 @@
 import { PhysicalPosition, PhysicalSize } from "@tauri-apps/api/dpi";
 import { Menu, MenuItem } from "@tauri-apps/api/menu";
-import { TrayIcon } from "@tauri-apps/api/tray";
+import { TrayIcon, TrayIconOptions } from "@tauri-apps/api/tray";
 import { getCurrentWindow, primaryMonitor } from "@tauri-apps/api/window";
+import { Image } from "@tauri-apps/api/image";
+import { resolveResource } from "@tauri-apps/api/path";
 
 function toAssetUrl(filePath: string): string {
   const normalizedPath = filePath.replace(/\\/g, "/");
@@ -109,10 +111,14 @@ async function setupTray(): Promise<void> {
     items: [reloadItem, quitItem],
   });
 
-  trayIcon = await TrayIcon.new({
-    id: "main-tray",
-    menu,
-  });
+  const iconPath = await resolveResource("icons/32x32.png");
+  const icon = await Image.fromPath(iconPath);
+  const options: TrayIconOptions = {
+    menu: menu,
+    icon: icon,
+    tooltip: "Web Wallpaper",
+  };
+  trayIcon = await TrayIcon.new(options);
 }
 
 async function bootstrap(): Promise<void> {

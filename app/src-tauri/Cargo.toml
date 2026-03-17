@@ -1,5 +1,6 @@
 [package]
-name = "app"
+# The name here affects the name of the generated .exe after installation.
+name = "WebWallpaper"
 version = "0.1.0"
 description = "A Tauri App"
 authors = ["Static-4eb7cf82"]
